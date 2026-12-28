@@ -1,4 +1,3 @@
-
 from market_data import get_price
 from strategy import analyze_market
 from paper_trading import (
@@ -39,10 +38,8 @@ def run_jarvis():
         print("Сигнал:", signal["signal"])
         print("Причина:", signal["reason"])
 
-    # Проверяем уже открытые позиции
     update_trades(account, prices)
 
-    # Открываем новые виртуальные позиции
     for symbol in COINS:
         if symbol not in prices:
             continue

@@ -1,19 +1,27 @@
+
 from market_data import get_price
 from strategy import analyze_market
-from paper_trading import load_account, show_account, save_account
-
+from paper_trading import (
+    load_account,
+    show_account,
+    save_account,
+    open_trade,
+    update_trades
+)
 
 COINS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
 
 
 def run_jarvis():
     print("=" * 40)
-    print("       CRYPTO JARVIS MAX")
-    print("       VIRTUAL TRADING")
+    print("CRYPTO JARVIS MAX")
+    print("VIRTUAL TRADING")
     print("=" * 40)
 
     account = load_account()
-    show_account(account)
+    account.setdefault("history", [])
+
+    prices = {}
 
     for symbol in COINS:
         print("\nАнализ:", symbol)
@@ -22,21 +30,39 @@ def run_jarvis():
         signal = analyze_market(symbol)
 
         if price is None:
-            print("Нет данных о цене")
+            print("Нет данных")
             continue
 
-        print("Текущая цена:", price)
+        prices[symbol] = price
+
+        print("Цена:", price)
         print("Сигнал:", signal["signal"])
         print("Причина:", signal["reason"])
 
+    # Проверяем уже открытые позиции
+    update_trades(account, prices)
+
+    # Открываем новые виртуальные позиции
+    for symbol in COINS:
+        if symbol not in prices:
+            continue
+
+        signal = analyze_market(symbol)
+
         if signal["signal"] in ("BUY", "SELL"):
-            print("Стоп-лосс:", signal["stop_loss"])
-            print("Тейк-профит:", signal["take_profit"])
+            open_trade(
+                account,
+                symbol,
+                signal["signal"],
+                signal["price"],
+                signal["stop_loss"],
+                signal["take_profit"]
+            )
 
     save_account(account)
+    show_account(account)
 
-    print("\nАнализ завершён.")
-    print("Реальные сделки не открывались.")
+    print("\nРеальные сделки не открывались.")
 
 
 if __name__ == "__main__":
